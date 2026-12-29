@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Romaneio Blindado | Auditoria de Grãos</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-12 font-sans">
+  <div id="loginScreen" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xl">🌾</div>
+        <div>
+          <h1 class="text-xl font-bold text-white">Romaneio Blindado</h1>
+          <p class="text-xs text-slate-400">Auditoria de Carga & Decisão na Safra</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-300 mb-4">Digite seu código de acesso exclusivo:</p>
+      <input id="accessCodeInput" type="text" placeholder="Ex: AGRO2026" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white uppercase tracking-wider mb-3 focus:outline-none focus:border-emerald-500" />
+      <p id="loginError" class="text-red-400 text-xs mb-3 hidden">Código inválido.</p>
+      <button onclick="checkAccess()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3 rounded-xl transition">Acessar Ferramenta</button>
+    </div>
+  </div>
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🌾</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-white">Romaneio Blindado</h1>
+          <p class="text-[11px] text-emerald-400 font-medium">Auditor de Descontos na Balança</p>
+        </div>
+      </div>
+      <button onclick="resetForm()" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">Limpar</button>
+    </div>
+  </header>
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">1. Selecione o Grão da Carga</label>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button type="button" onclick="selectGrain('Gergelim', 6, 2, this)" class="grain-btn bg-emerald-500 text-slate-950 font-bold py-2.5 px-3 rounded-xl text-sm">Gergelim</button>
+        <button type="button" onclick="selectGrain('Soja', 14, 1, this)" class="grain-btn bg-slate-800 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm">Soja</button>
+        <button type="button" onclick="selectGrain('Milho', 14, 1, this)" class="grain-btn bg-slate-800 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm">Milho</button>
+        <button type="button" onclick="selectGrain('Sorgo', 13, 1, this)" class="grain-btn bg-slate-800 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm">Sorgo</button>
+        <select id="moreGrains" onchange="selectMoreGrain(this)" class="col-span-2 sm:col-span-1 bg-slate-800 border border-slate-700 text-slate-200 font-semibold py-2.5 px-2.5 rounded-xl text-sm">
+          <option value="">Mais grãos...</option>
+          <option value="Feijão|14|1">Feijão</option>
+          <option value="Trigo|13|1">Trigo</option>
+          <option value="Arroz|13|1">Arroz</option>
+          <option value="Girassol|11|2">Girassol</option>
+          <option value="Personalizado|14|1">Outro Grão</option>
+        </select>
+      </div>
+      <div id="customGrainBox" class="mt-3 hidden">
+        <input id="customGrainName" type="text" placeholder="Digite o nome do grão..." oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+      </div>
+    </section>
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Dados do Romaneio & Preço</h2>
+        <span id="selectedGrainBadge" class="text-xs bg-emerald-500/15 text-emerald-400 px-2.5 py-0.5 rounded-full font-semibold">Gergelim</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Peso Líquido na Balança (kg)</label>
+          <input id="pesoBruto" type="number" value="37000" oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Valor da Saca 60kg Hoje (R$)</label>
+          <input id="precoSaca" type="number" step="0.01" value="285.00" oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-emerald-400 font-bold" />
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Umidade (%)</label>
+          <input id="umidadeMedida" type="number" step="0.1" value="8.5" oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          <div class="mt-1 flex items-center gap-1"><span class="text-[10px] text-slate-500">Base:</span><input id="umidadeBase" type="number" step="0.1" value="6" oninput="calculate()" class="w-12 bg-slate-950 border border-slate-800 rounded px-1 text-[11px] text-slate-300 text-center" /></div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Impureza (%)</label>
+          <input id="impurezaMedida" type="number" step="0.1" value="3.5" oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          <div class="mt-1 flex items-center gap-1"><span class="text-[10px] text-slate-500">Base:</span><input id="impurezaBase" type="number" step="0.1" value="2" oninput="calculate()" class="w-12 bg-slate-950 border border-slate-800 rounded px-1 text-[11px] text-slate-300 text-center" /></div>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Avariados (%)</label>
+          <input id="avariadosMedido" type="number" step="0.1" value="1.0" oninput="calculate()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-semibold" />
+          <div class="mt-1 flex items-center gap-1"><span class="text-[10px] text-slate-500">Tol.:</span><input id="avariadosBase" type="number" step="0.1" value="0" oninput="calculate()" class="w-12 bg-slate-950 border border-slate-800 rounded px-1 text-[11px] text-slate-300 text-center" /></div>
+        </div>
+      </div>
+    </section>
+    <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-4">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400">3. Resultado da Auditoria</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <p class="text-[11px] text-slate-400">Peso Líquido Final</p>
+          <p id="resPesoFinal" class="text-lg font-bold text-white mt-0.5">0 kg</p>
+          <p id="resSacasFinal" class="text-xs text-emerald-400 font-medium">0,00 sacas</p>
+        </div>
+        <div class="bg-slate-950/70 border border-red-500/20 rounded-xl p-3">
+          <p class="text-[11px] text-slate-400">Total Descontado</p>
+          <p id="resSacasPerdidas" class="text-lg font-bold text-red-400 mt-0.5">0,00 sc</p>
+          <p id="resKgPerdidos" class="text-xs text-slate-400">0 kg deixados</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+          <p class="text-[11px] text-red-300">Impacto Financeiro</p>
+          <p id="resValorPerdido" class="text-xl font-extrabold text-red-400 mt-0.5">R$ 0,00</p>
+          <p class="text-[11px] text-red-300/80">Desconto nesta carga</p>
+        </div>
+      </div>
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-white">⚖️ Simulador: Entregar Úmido vs. Secar Antes</p>
+            <p class="text-[11px] text-slate-400">Taxa de secagem (R$/saca):</p>
+          </div>
+          <input id="taxaSecagem" type="number" step="0.5" value="8.50" oninput="calculate()" class="w-28 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white font-semibold" />
+        </div>
+        <p id="decisaoBox" class="text-xs text-slate-300 bg-slate-900 p-2.5 rounded-lg border border-slate-800"></p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button onclick="copyWhatsApp()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-sm">📲 Copiar Resumo p/ WhatsApp</button>
+        <button onclick="saveToHistory()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm border border-slate-700">+ Salvar no Histórico</button>
+      </div>
+      <p id="copyFeedback" class="text-center text-xs text-emerald-400 hidden">✅ Resumo copiado! Cole direto no WhatsApp.</p>
+    </section>
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">4. Histórico Acumulado da Safra</h2>
+        <button onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-red-400">Zerar lista</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><p class="text-[10px] text-slate-400">Cargas</p><p id="histCargas" class="text-sm font-bold text-white">0</p></div>
+        <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><p class="text-[10px] text-slate-400">Sacas Desc.</p><p id="histSacas" class="text-sm font-bold text-red-400">0,00 sc</p></div>
+        <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><p class="text-[10px] text-slate-400">Total Deixado</p><p id="histValor" class="text-sm font-bold text-red-400">R$ 0,00</p></div>
+      </div>
+      <div id="historyList" class="space-y-2 text-xs text-slate-400"><p class="text-center py-2 text-slate-500">Nenhuma carga salva ainda.</p></div>
+    </section>
+  </main>
+  <script>
+    const SENHA_ACESSO = "AGRO2026";
+    let currentGrain = "Gergelim", historyItems = [], lastReportText = "", lastSacasPerdidas = 0, lastValorPerdido = 0;
+    function checkAccess() {
+      if (document.getElementById("accessCodeInput").value.trim().toUpperCase() === SENHA_ACESSO) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        localStorage.setItem("rb_unlocked", "true");
+      } else { document.getElementById("loginError").classList.remove("hidden"); }
+    }
+    if (localStorage.getItem("rb_unlocked") === "true") document.getElementById("loginScreen").classList.add("hidden");
+    function selectGrain(name, umid, imp, btn) {
+      currentGrain = name; document.getElementById("moreGrains").value = ""; document.getElementById("customGrainBox").classList.add("hidden");
+      document.querySelectorAll(".grain-btn").forEach(b => { b.className = "grain-btn bg-slate-800 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm"; });
+      btn.className = "grain-btn bg-emerald-500 text-slate-950 font-bold py-2.5 px-3 rounded-xl text-sm";
+      document.getElementById("umidadeBase").value = umid; document.getElementById("impurezaBase").value = imp; calculate();
+    }
+    function selectMoreGrain(el) {
+      if (!el.value) return; const [name, umid, imp] = el.value.split("|"); currentGrain = name;
+      document.querySelectorAll(".grain-btn").forEach(b => { b.className = "grain-btn bg-slate-800 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-sm"; });
+      document.getElementById("customGrainBox").classList.toggle("hidden", name !== "Personalizado");
+      document.getElementById("umidadeBase").value = umid; document.getElementById("impurezaBase").value = imp; calculate();
+    }
+    function formatBRL(v) { return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+    function calculate() {
+      const displayGrain = currentGrain === "Personalizado" ? (document.getElementById("customGrainName").value.trim() || "Personalizado") : currentGrain;
+      document.getElementById("selectedGrainBadge").innerText = displayGrain;
+      const peso = parseFloat(document.getElementById("pesoBruto").value) || 0, precoSaca = parseFloat(document.getElementById("precoSaca").value) || 0;
+      const uMed = parseFloat(document.getElementById("umidadeMedida").value) || 0, uBase = parseFloat(document.getElementById("umidadeBase").value) || 0;
+      const iMed = parseFloat(document.getElementById("impurezaMedida").value) || 0, iBase = parseFloat(document.getElementById("impurezaBase").value) || 0;
+      const aMed = parseFloat(document.getElementById("avariadosMedido").value) || 0, aBase = parseFloat(document.getElementById("avariadosBase").value) || 0;
+      const descImpKg = peso * (Math.max(0, iMed - iBase) / 100), pesoPosImp = peso - descImpKg;
+      let descUmidKg = uMed > uBase ? pesoPosImp * ((((uMed - uBase) / (100 - uBase)) * 100 + (uMed - uBase) * 0.5) / 100) : 0;
+      const descAvaKg = pesoPosImp * (Math.max(0, aMed - aBase) / 100), totalDescKg = descImpKg + descUmidKg + descAvaKg;
+      const pesoFinalKg = Math.max(0, peso - totalDescKg), sacasBrutas = peso / 60, sacasFinais = pesoFinalKg / 60;
+      lastSacasPerdidas = totalDescKg / 60; lastValorPerdido = lastSacasPerdidas * precoSaca;
+      document.getElementById("resPesoFinal").innerText = `${pesoFinalKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg`;
+      document.getElementById("resSacasFinal").innerText = `${sacasFinais.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} sacas`;
+      document.getElementById("resSacasPerdidas").innerText = `-${lastSacasPerdidas.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} sc`;
+      document.getElementById("resKgPerdidos").innerText = `${totalDescKg.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} kg descontados`;
+      document.getElementById("resValorPerdido").innerText = formatBRL(lastValorPerdido);
+      const taxaSec = parseFloat(document.getElementById("taxaSecagem").value) || 0, custoSec = sacasBrutas * taxaSec;
+      const quebraPura = uMed > uBase ? pesoPosImp * ((uMed - uBase) / (100 - uBase)) : 0;
+      const dif = lastValorPerdido - (((quebraPura / 60) * precoSaca) + custoSec);
+      const decEl = document.getElementById("decisaoBox");
+      if (uMed <= uBase) decEl.innerHTML = `✅ <strong>Umidade dentro do padrão (${uBase}%):</strong> Sem desconto de umidade.`;
+      else if (dif > 0) decEl.innerHTML = `💡 <strong>Vale mais a pena SECAR antes:</strong> Secando (est. ${formatBRL(custoSec)}), economiza cerca de <strong class="text-emerald-400">${formatBRL(dif)}</strong>.`;
+      else decEl.innerHTML = `🚚 <strong>Vale mais a pena ENTREGAR DIRETO:</strong> Secagem (${formatBRL(custoSec)}) supera o desconto. Economiza <strong class="text-emerald-400">${formatBRL(Math.abs(dif))}</strong>.`;
+      lastReportText = `*AUDITORIA ROMANEIO BLINDADO - ${displayGrain.toUpperCase()}*\n• Balança: ${peso.toLocaleString("pt-BR")} kg (${sacasBrutas.toFixed(1)} sc)\n• Classificação: Umid ${uMed}% | Imp ${iMed}% | Avar ${aMed}%\n• Descontado: ${totalDescKg.toFixed(0)} kg (-${lastSacasPerdidas.toFixed(2)} sc)\n• Líquido Final: ${pesoFinalKg.toFixed(0)} kg (${sacasFinais.toFixed(2)} sc)\n• Impacto (Saca ${formatBRL(precoSaca)}): *-${formatBRL(lastValorPerdido)}*`;
+    }
+    function copyWhatsApp() { navigator.clipboard.writeText(lastReportText); const fb = document.getElementById("copyFeedback"); fb.classList.remove("hidden"); setTimeout(() => fb.classList.add("hidden"), 3000); }
+    function saveToHistory() {
+      const displayGrain = currentGrain === "Personalizado" ? (document.getElementById("customGrainName").value.trim() || "Personalizado") : currentGrain;
+      historyItems.unshift({ grain: displayGrain, sacas: lastSacasPerdidas, valor: lastValorPerdido, hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+      renderHistory();
+    }
+    function renderHistory() {
+      document.getElementById("histCargas").innerText = historyItems.length;
+      document.getElementById("histSacas").innerText = `${historyItems.reduce((a, i) => a + i.sacas, 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} sc`;
+      document.getElementById("histValor").innerText = formatBRL(historyItems.reduce((a, i) => a + i.valor, 0));
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = historyItems.length === 0 ? `<p class="text-center py-2 text-slate-500">Nenhuma carga salva ainda.</p>` : historyItems.map((it, idx) => `<div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"><div><span class="font-bold text-slate-200">#${historyItems.length - idx} ${it.grain}</span> <span class="text-[11px] text-slate-500">(${it.hora})</span></div><div><span class="text-red-400 font-bold">-${it.sacas.toFixed(2)} sc</span> <span class="text-slate-400">(${formatBRL(it.valor)})</span></div></div>`).join("");
+    }
+    function clearHistory() { historyItems = []; renderHistory(); }
+    function resetForm() { document.getElementById("pesoBruto").value = 37000; document.getElementById("umidadeMedida").value = document.getElementById("umidadeBase").value; document.getElementById("impurezaMedida").value = document.getElementById("impurezaBase").value; document.getElementById("avariadosMedido").value = 0; calculate(); }
+    calculate();
+  </script>
+</body>
+</html>
